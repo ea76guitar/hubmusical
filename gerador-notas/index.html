@@ -170,17 +170,21 @@
     .home-link {
       display: inline-flex;
       align-items: center;
-      gap: 0.35rem;
+      justify-content: center;
+      width: fit-content;
+      flex: 0 0 auto;
+      flex-shrink: 0;
+      align-self: flex-start;
       text-decoration: none;
       color: var(--text);
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.38rem 0.7rem;
-      font-size: 0.8rem;
+      border-radius: 7px;
+      padding: 0.25rem 0.52rem;
+      font-size: 0.74rem;
+      line-height: 1.1;
       font-weight: 600;
       white-space: nowrap;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .home-link:hover {
