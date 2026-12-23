@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Treinador de Notas e Intervalos</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --interval-bg: #172554;
+      --interval-border: #3b82f6;
+      --interval-text: #bfdbfe;
+      --pause: #eab308;
+      --pause-hover: #ca8a04;
+      --reset: #334155;
+      --reset-hover: #475569;
+      --border: #334155;
+      --error-bg: rgba(127, 29, 29, 0.45);
+      --error-border: #ef4444;
+      --error-text: #fecaca;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 980px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      overflow: visible;
+    }
+
+    header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.65rem;
+    }
+
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    header p {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr);
+      gap: 1.15rem;
+      align-items: stretch;
+    }
+
+    .left-col,
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      min-width: 0;
+    }
+
+    .display {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .display.is-paused {
+      opacity: 0.72;
+    }
+
+    .note-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .note {
+      font-size: clamp(2.4rem, 5vw, 3.35rem);
+      font-weight: 800;
+      line-height: 1.05;
+      color: var(--accent);
+      min-height: 2.8rem;
+    }
+
+    .interval-box {
+      width: 100%;
+      background: var(--interval-bg);
+      border: 1px solid var(--interval-border);
+      border-radius: 10px;
+      padding: 0.7rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      box-shadow: inset 0 0 0 1px rgba(147, 197, 253, 0.12);
+    }
+
+    .interval-box .label {
+      color: var(--interval-text);
+      opacity: 0.85;
+    }
+
+    .interval {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #ffffff;
+      min-height: 1.5rem;
+      letter-spacing: 0.01em;
+    }
+
+    .status {
+      width: 100%;
+      font-size: 0.82rem;
+      color: var(--muted);
+      min-height: 1.1rem;
+      border-radius: 8px;
+      padding: 0.2rem 0.5rem;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .status.is-error {
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+      font-weight: 700;
+      padding: 0.6rem 0.8rem;
+    }
+
+    .lock-group,
+    .intervals-group {
+      min-width: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .intervals-group.has-error {
+      border-color: var(--error-border);
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
+    }
+
+    .lock-group legend,
+    .group-title {
+      padding: 0 0.2rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .lock-options {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.45rem;
+    }
+
+    .intervals-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .intervals-actions {
+      display: inline-flex;
+      gap: 0.35rem;
+    }
+
+    .mini-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.22rem 0.5rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      background: var(--reset-hover);
+    }
+
+    .intervals-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.4rem 0.6rem;
+      width: 100%;
+    }
+
+    .radio-row,
+    .interval-check {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      line-height: 1.2;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .radio-row {
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.55rem;
+    }
+
+    .radio-row input,
+    .interval-check input {
+      width: 0.95rem;
+      height: 0.95rem;
+      flex-shrink: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .timer-panel {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem 0.9rem;
+    }
+
+    .timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .timer-config {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .timer-config label {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .stepper-btn {
+      width: 2.05rem;
+      height: 2.05rem;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 1.1rem;
+      font-weight: 700;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .stepper-btn:hover:not(:disabled) {
+      background: var(--reset-hover);
+    }
+
+    .stepper-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .stepper input {
+      width: 3.3rem;
+      height: 2.05rem;
+      background: transparent;
+      color: var(--text);
+      border: none;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      padding: 0 0.25rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: center;
+      -moz-appearance: textfield;
+    }
+
+    .stepper input::-webkit-outer-spin-button,
+    .stepper input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .timer-readout {
+      text-align: right;
+    }
+
+    .timer-readout .label {
+      display: block;
+    }
+
+    .countdown {
+      font-size: 1.5rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.08s linear, opacity 0.2s ease;
+    }
+
+    .bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input {
+      width: 1.1rem;
+      height: 1.1rem;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(105px, 1fr));
+      gap: 0.55rem;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 0.72rem 0.9rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.05s ease, opacity 0.15s ease;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    #startBtn {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    #startBtn:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    #pauseBtn {
+      background: var(--pause);
+      color: #0f172a;
+    }
+
+    #pauseBtn:hover:not(:disabled) {
+      background: var(--pause-hover);
+    }
+
+    #resetBtn {
+      background: var(--reset);
+      color: var(--text);
+    }
+
+    #resetBtn:hover:not(:disabled) {
+      background: var(--reset-hover);
+    }
+
+    @media (max-width: 820px) {
+      body {
+        align-items: flex-start;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .lock-options,
+      .intervals-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .lock-options,
+      .intervals-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        width: 100%;
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>Nota &amp; Intervalo</h1>
+      <p>Sorteio automático com referência sonora</p>
+    </header>
+
+    <div class="workspace">
+      <div class="left-col">
+        <section id="displayBox" class="display" aria-live="polite">
+          <div class="note-group">
+            <span class="label">Nota sorteada</span>
+            <div id="noteDisplay" class="note">—</div>
+          </div>
+
+          <div class="interval-box">
+            <span class="label">Intervalo</span>
+            <div id="intervalDisplay" class="interval">Pronto para iniciar</div>
+          </div>
+
+          <div id="statusDisplay" class="status" role="alert"></div>
+        </section>
+
+        <section class="timer-panel" aria-label="Configuração do cronômetro">
+          <div class="timer-row">
+            <div class="timer-config">
+              <label for="intervalSecondsInput">Trocar a cada (segundos)</label>
+              <div class="stepper">
+                <button id="decrementSecBtn" class="stepper-btn" type="button" aria-label="Diminuir segundos">−</button>
+                <input
+                  id="intervalSecondsInput"
+                  type="number"
+                  min="1"
+                  max="300"
+                  step="1"
+                  value="5"
+                />
+                <button id="incrementSecBtn" class="stepper-btn" type="button" aria-label="Aumentar segundos">+</button>
+              </div>
+            </div>
+
+            <div class="timer-readout">
+              <span class="label">Próxima troca</span>
+              <div id="countdownDisplay" class="countdown">5s</div>
+            </div>
+          </div>
+
+          <div
+            class="progress-track"
+            role="progressbar"
+            aria-label="Progresso do intervalo"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div id="progressBar" class="progress-bar"></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="right-col">
+        <fieldset class="lock-group">
+          <legend>Modo de sorteio</legend>
+          <div class="lock-options">
+            <label class="radio-row" for="modeBoth">
+              <input type="radio" id="modeBoth" name="lockMode" value="both" checked />
+              <span>Sortear ambos</span>
+            </label>
+            <label class="radio-row" for="modeLockInterval">
+              <input type="radio" id="modeLockInterval" name="lockMode" value="lock-interval" />
+              <span>Fixar intervalo</span>
+            </label>
+            <label class="radio-row" for="modeLockNote">
+              <input type="radio" id="modeLockNote" name="lockMode" value="lock-note" />
+              <span>Fixar nota</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div id="intervalsGroup" class="intervals-group" role="group" aria-labelledby="intervalsLegend">
+          <div id="intervalsLegend" class="group-title">Intervalos habilitados</div>
+          <div class="intervals-header">
+            <span id="selectedIntervalsCount">12 de 12 selecionados</span>
+            <div class="intervals-actions">
+              <button id="selectAllIntervalsBtn" class="mini-btn" type="button">Todos</button>
+              <button id="clearIntervalsBtn" class="mini-btn" type="button">Limpar</button>
+            </div>
+          </div>
+          <div id="intervalsGrid" class="intervals-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <label class="checkbox-row" for="refSoundCheckbox">
+        <input type="checkbox" id="refSoundCheckbox" checked />
+        <span>Tocar som da nota como referência</span>
+      </label>
+
+      <div class="actions">
+        <button id="startBtn" type="button">Iniciar</button>
+        <button id="pauseBtn" type="button" disabled>Pausar</button>
+        <button id="resetBtn" type="button">Zerar</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const NOTES = [
+      { name: "C",  midi: 60 },
+      { name: "C#", midi: 61 },
+      { name: "D",  midi: 62 },
+      { name: "D#", midi: 63 },
+      { name: "E",  midi: 64 },
+      { name: "F",  midi: 65 },
+      { name: "F#", midi: 66 },
+      { name: "G",  midi: 67 },
+      { name: "G#", midi: 68 },
+      { name: "A",  midi: 69 },
+      { name: "A#", midi: 70 },
+      { name: "B",  midi: 71 }
+    ];
+
+    const INTERVALS = [
+      "segunda menor",
+      "segunda maior",
+      "terça menor",
+      "terça maior",
+      "quarta justa",
+      "quarta aumentada (trítono)",
+      "quinta justa",
+      "sexta menor",
+      "sexta maior",
+      "sétima menor",
+      "sétima maior",
+      "oitava justa"
+    ];
+
+    const displayBox = document.getElementById("displayBox");
+    const noteDisplay = document.getElementById("noteDisplay");
+    const intervalDisplay = document.getElementById("intervalDisplay");
+    const statusDisplay = document.getElementById("statusDisplay");
+    const intervalsGroup = document.getElementById("intervalsGroup");
+    const intervalsGrid = document.getElementById("intervalsGrid");
+    const selectedIntervalsCount = document.getElementById("selectedIntervalsCount");
+    const selectAllIntervalsBtn = document.getElementById("selectAllIntervalsBtn");
+    const clearIntervalsBtn = document.getElementById("clearIntervalsBtn");
+    const intervalSecondsInput = document.getElementById("intervalSecondsInput");
+    const decrementSecBtn = document.getElementById("decrementSecBtn");
+    const incrementSecBtn = document.getElementById("incrementSecBtn");
+    const countdownDisplay = document.getElementById("countdownDisplay");
+    const progressTrack = document.querySelector(".progress-track");
+    const progressBar = document.getElementById("progressBar");
+    const refSoundCheckbox = document.getElementById("refSoundCheckbox");
+    const modeInputs = Array.from(document.querySelectorAll('input[name="lockMode"]'));
+    const startBtn = document.getElementById("startBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    let intervalCheckboxes = [];
+    let audioCtx = null;
+    let activeNodes = [];
+    let isStarted = false;
+    let isPaused = false;
+    let rafId = null;
+    let cycleDurationMs = 5000;
+    let cycleStartPerf = 0;
+    let pausedElapsedMs = 0;
+    let lastShownSeconds = 5;
+    let currentNote = null;
+    let currentInterval = null;
+
+    function setErrorState(message) {
+      statusDisplay.textContent = message;
+      statusDisplay.classList.add("is-error");
+      intervalsGroup.classList.add("has-error");
+    }
+
+    function clearErrorState() {
+      statusDisplay.textContent = "";
+      statusDisplay.classList.remove("is-error");
+      intervalsGroup.classList.remove("has-error");
+    }
+
+    function buildIntervalCheckboxes() {
+      intervalsGrid.innerHTML = "";
+      intervalCheckboxes = INTERVALS.map((interval, idx) => {
+        const id = `intervalCheck_${idx}`;
+        const label = document.createElement("label");
+        label.className = "interval-check";
+        label.htmlFor = id;
+
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.id = id;
+        input.value = interval;
+        input.checked = true;
+
+        const text = document.createElement("span");
+        text.textContent = interval;
+
+        label.appendChild(input);
+        label.appendChild(text);
+        intervalsGrid.appendChild(label);
+
+        input.addEventListener("change", () => {
+          updateIntervalsCounter();
+          if (getEnabledIntervals().length > 0) {
+            if (!isPaused) clearErrorState();
+          } else if (isStarted) {
+            setErrorState("Atenção: marque pelo menos 1 intervalo para sortear.");
+          }
+        });
+
+        return input;
+      });
+      updateIntervalsCounter();
+    }
+
+    function getEnabledIntervals() {
+      return intervalCheckboxes.filter((cb) => cb.checked).map((cb) => cb.value);
+    }
+
+    function updateIntervalsCounter() {
+      const enabled = getEnabledIntervals().length;
+      selectedIntervalsCount.textContent = `${enabled} de ${INTERVALS.length} selecionados`;
+    }
+
+    function getLockMode() {
+      const selected = modeInputs.find((input) => input.checked);
+      return selected ? selected.value : "both";
+    }
+
+    function getConfiguredSeconds() {
+      const parsed = parseInt(intervalSecondsInput.value, 10);
+      if (Number.isNaN(parsed) || parsed < 1) return 1;
+      if (parsed > 300) return 300;
+      return parsed;
+    }
+
+    function syncStepperButtons(value) {
+      decrementSecBtn.disabled = value <= 1;
+      incrementSecBtn.disabled = value >= 300;
+    }
+
+    function updateProgressVisual(elapsedRatio) {
+      const clamped = Math.max(0, Math.min(1, elapsedRatio));
+      const pct = Math.round(clamped * 100);
+
+      progressBar.style.width = `${pct}%`;
+      progressTrack.setAttribute("aria-valuenow", String(pct));
+    }
+
+    function updateCountdownDisplay(seconds) {
+      countdownDisplay.textContent = `${seconds}s`;
+    }
+
+    function applyConfiguredSeconds(nextValue) {
+      const clamped = Math.min(300, Math.max(1, nextValue));
+      intervalSecondsInput.value = clamped;
+      syncStepperButtons(clamped);
+
+      const newDurationMs = clamped * 1000;
+
+      if (!isStarted) {
+        cycleDurationMs = newDurationMs;
+        lastShownSeconds = clamped;
+        updateCountdownDisplay(clamped);
+        updateProgressVisual(0);
+        return;
+      }
+
+      const elapsed = isPaused
+        ? Math.min(pausedElapsedMs, newDurationMs)
+        : Math.min(performance.now() - cycleStartPerf, newDurationMs);
+
+      cycleDurationMs = newDurationMs;
+      pausedElapsedMs = elapsed;
+      if (!isPaused) {
+        cycleStartPerf = performance.now() - elapsed;
+      }
+
+      const remainingMs = Math.max(0, cycleDurationMs - elapsed);
+      const secondsLeft = Math.max(1, Math.ceil(remainingMs / 1000));
+      lastShownSeconds = secondsLeft;
+      updateCountdownDisplay(secondsLeft);
+      updateProgressVisual(elapsed / cycleDurationMs);
+    }
+
+    function cancelLoop() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function midiToFreq(midi) {
+      return 440 * Math.pow(2, (midi - 69) / 12);
+    }
+
+    function stopActiveSound() {
+      const now = audioCtx ? audioCtx.currentTime : 0;
+      activeNodes.forEach(({ osc, gain }) => {
+        try {
+          gain.gain.cancelScheduledValues(now);
+          gain.gain.setValueAtTime(Math.max(gain.gain.value, 0.0001), now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
+          osc.stop(now + 0.05);
+        } catch (_) {}
+      });
+      activeNodes = [];
+    }
+
+    function playReferenceNote(midi) {
+      if (!refSoundCheckbox.checked || isPaused) return;
+
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+
+      stopActiveSound();
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(midiToFreq(midi), now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.22, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.95);
+
+      const entry = { osc, gain };
+      activeNodes.push(entry);
+      osc.onended = () => {
+        activeNodes = activeNodes.filter((n) => n !== entry);
+      };
+    }
+
+    function pickRandom(arr, excludeValue = null) {
+      if (arr.length <= 1) return arr[0];
+      const candidates = excludeValue !== null ? arr.filter((item) => item !== excludeValue) : arr;
+      if (candidates.length === 0) return arr[0];
+      return candidates[Math.floor(Math.random() * candidates.length)];
+    }
+
+    function drawRound(forceBoth = false) {
+      const enabledIntervals = getEnabledIntervals();
+      if (enabledIntervals.length === 0) {
+        setErrorState("Atenção: marque pelo menos 1 intervalo para sortear.");
+        return false;
+      }
+
+      const mode = forceBoth ? "both" : getLockMode();
+      let noteChanged = false;
+
+      if (mode === "both" || !currentNote || mode === "lock-interval") {
+        currentNote = pickRandom(NOTES, currentNote);
+        noteChanged = true;
+      }
+
+      if (
+        mode === "both" ||
+        !currentInterval ||
+        !enabledIntervals.includes(currentInterval) ||
+        mode === "lock-note"
+      ) {
+        currentInterval = pickRandom(enabledIntervals, currentInterval);
+      }
+
+      noteDisplay.textContent = currentNote.name;
+      intervalDisplay.textContent = currentInterval;
+      clearErrorState();
+
+      if (noteChanged || forceBoth) {
+        playReferenceNote(currentNote.midi);
+      }
+      return true;
+    }
+
+    function tickLoop(now) {
+      if (!isStarted || isPaused) return;
+
+      const elapsed = now - cycleStartPerf;
+      if (elapsed >= cycleDurationMs) {
+        drawRound(false);
+        cycleDurationMs = getConfiguredSeconds() * 1000;
+        cycleStartPerf = now;
+        lastShownSeconds = Math.ceil(cycleDurationMs / 1000);
+        updateCountdownDisplay(lastShownSeconds);
+        updateProgressVisual(0);
+      } else {
+        const remainingMs = cycleDurationMs - elapsed;
+        const secondsLeft = Math.max(1, Math.ceil(remainingMs / 1000));
+        if (secondsLeft !== lastShownSeconds) {
+          lastShownSeconds = secondsLeft;
+          updateCountdownDisplay(secondsLeft);
+        }
+        updateProgressVisual(elapsed / cycleDurationMs);
+      }
+
+      rafId = requestAnimationFrame(tickLoop);
+    }
+
+    function startTimer() {
+      cancelLoop();
+      const configuredSec = getConfiguredSeconds();
+      intervalSecondsInput.value = configuredSec;
+      syncStepperButtons(configuredSec);
+
+      cycleDurationMs = configuredSec * 1000;
+      pausedElapsedMs = 0;
+      cycleStartPerf = performance.now();
+      lastShownSeconds = configuredSec;
+
+      updateCountdownDisplay(configuredSec);
+      updateProgressVisual(0);
+
+      rafId = requestAnimationFrame(tickLoop);
+    }
+
+    function startRound() {
+      if (getEnabledIntervals().length === 0) {
+        setErrorState("Nenhum intervalo selecionado! Marque ao menos 1 intervalo para iniciar.");
+        return;
+      }
+
+      isStarted = true;
+      isPaused = false;
+      displayBox.classList.remove("is-paused");
+      clearErrorState();
+
+      pauseBtn.disabled = false;
+      pauseBtn.textContent = "Pausar";
+
+      drawRound(true);
+      startTimer();
+    }
+
+    function togglePause() {
+      if (!isStarted) return;
+
+      isPaused = !isPaused;
+      if (isPaused) {
+        cancelLoop();
+        pausedElapsedMs = Math.min(cycleDurationMs, performance.now() - cycleStartPerf);
+        stopActiveSound();
+        if (audioCtx && audioCtx.state === "running") {
+          audioCtx.suspend();
+        }
+        displayBox.classList.add("is-paused");
+        statusDisplay.classList.remove("is-error");
+        statusDisplay.textContent = "Pausado";
+        pauseBtn.textContent = "Retomar";
+      } else {
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        displayBox.classList.remove("is-paused");
+        if (getEnabledIntervals().length === 0) {
+          setErrorState("Nenhum intervalo selecionado! Marque ao menos 1 intervalo para sortear.");
+        } else {
+          clearErrorState();
+        }
+        pauseBtn.textContent = "Pausar";
+        cycleStartPerf = performance.now() - pausedElapsedMs;
+        rafId = requestAnimationFrame(tickLoop);
+      }
+    }
+
+    function resetApp() {
+      cancelLoop();
+      stopActiveSound();
+      if (audioCtx && audioCtx.state === "running") {
+        audioCtx.suspend();
+      }
+
+      isStarted = false;
+      isPaused = false;
+      pausedElapsedMs = 0;
+      currentNote = null;
+      currentInterval = null;
+      displayBox.classList.remove("is-paused");
+
+      noteDisplay.textContent = "—";
+      intervalDisplay.textContent = "Pronto para iniciar";
+      clearErrorState();
+      refSoundCheckbox.checked = true;
+
+      document.getElementById("modeBoth").checked = true;
+
+      intervalCheckboxes.forEach((cb) => {
+        cb.checked = true;
+      });
+      updateIntervalsCounter();
+
+      intervalSecondsInput.value = "5";
+      syncStepperButtons(5);
+      cycleDurationMs = 5000;
+      lastShownSeconds = 5;
+      updateCountdownDisplay(5);
+      updateProgressVisual(0);
+
+      pauseBtn.disabled = true;
+      pauseBtn.textContent = "Pausar";
+    }
+
+    selectAllIntervalsBtn.addEventListener("click", () => {
+      intervalCheckboxes.forEach((cb) => {
+        cb.checked = true;
+      });
+      updateIntervalsCounter();
+      if (!isPaused) {
+        clearErrorState();
+      }
+    });
+
+    clearIntervalsBtn.addEventListener("click", () => {
+      intervalCheckboxes.forEach((cb) => {
+        cb.checked = false;
+      });
+      updateIntervalsCounter();
+      if (isStarted) {
+        setErrorState("Nenhum intervalo selecionado! Marque ao menos 1 intervalo para sortear.");
+      }
+    });
+
+    decrementSecBtn.addEventListener("click", () => {
+      applyConfiguredSeconds(getConfiguredSeconds() - 1);
+    });
+
+    incrementSecBtn.addEventListener("click", () => {
+      applyConfiguredSeconds(getConfiguredSeconds() + 1);
+    });
+
+    intervalSecondsInput.addEventListener("input", () => {
+      const raw = intervalSecondsInput.value.trim();
+      if (raw === "") return;
+      const parsed = parseInt(raw, 10);
+      if (Number.isNaN(parsed)) return;
+      syncStepperButtons(Math.min(300, Math.max(1, parsed)));
+    });
+
+    intervalSecondsInput.addEventListener("change", () => {
+      applyConfiguredSeconds(getConfiguredSeconds());
+    });
+
+    buildIntervalCheckboxes();
+    syncStepperButtons(getConfiguredSeconds());
+    updateProgressVisual(0);
+
+    startBtn.addEventListener("click", startRound);
+    pauseBtn.addEventListener("click", togglePause);
+    resetBtn.addEventListener("click", resetApp);
+  </script>
+</body>
+</html>
