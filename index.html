@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estúdio de Treino Musical</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --panel: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --interval-bg: #172554;
+      --interval-border: #3b82f6;
+      --interval-text: #bfdbfe;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      flex: 1;
+    }
+
+    header {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding-top: 0.75rem;
+    }
+
+    .eyebrow {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 62ch;
+      line-height: 1.5;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.25rem;
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.28);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .card-top {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .badge {
+      align-self: flex-start;
+      background: var(--interval-bg);
+      color: var(--interval-text);
+      border: 1px solid var(--interval-border);
+      border-radius: 999px;
+      padding: 0.25rem 0.65rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .card h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.85rem;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+    }
+
+    .features li::before {
+      content: "• ";
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 0.85rem 1.1rem;
+      border-radius: 10px;
+      transition: background-color 0.15s ease;
+    }
+
+    .cta:hover {
+      background: var(--accent-hover);
+    }
+
+    .structure-note {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.15rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .structure-note strong {
+      font-size: 0.9rem;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.15rem 0.4rem;
+      font-size: 0.85em;
+      color: var(--interval-text);
+    }
+
+    footer {
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-align: center;
+      padding-top: 0.5rem;
+    }
+
+    @media (max-width: 720px) {
+      .cards {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="eyebrow">Hub gratuito</span>
+      <h1>Estúdio de Treino Musical</h1>
+      <p>Escolha qual gerador abrir para estudar percepção, leitura ou improvisação com referência sonora.</p>
+    </header>
+
+    <main class="cards">
+      <article class="card">
+        <div class="card-top">
+          <span class="badge">App 1</span>
+          <h2>Notas e Intervalos</h2>
+          <p>Sorteia uma das 12 notas e um intervalo simples por extenso, com cronômetro automático e opção de fixar nota ou intervalo.</p>
+          <ul class="features">
+            <li>Referência sonora via Web Audio API</li>
+            <li>Filtro por checkboxes dos intervalos</li>
+            <li>Pausar, zerar e barra de progresso</li>
+          </ul>
+        </div>
+        <a class="cta" href="./notas-intervalos/">Abrir Notas e Intervalos</a>
+      </article>
+
+      <article class="card">
+        <div class="card-top">
+          <span class="badge">App 2</span>
+          <h2>Gerador de Notas</h2>
+          <p>Foco direto no sorteio contínuo das 12 notas musicais para prática de escala, instrumento ou afinação.</p>
+          <ul class="features">
+            <li>Visual limpo e rápido de ler</li>
+            <li>Controle de tempo e referência sonora</li>
+            <li>Ideal para aquecimento diário</li>
+          </ul>
+        </div>
+        <a class="cta" href="./gerador-notas/">Abrir Gerador de Notas</a>
+      </article>
+    </main>
+
+    <section class="structure-note">
+      <strong>Estrutura de pastas para publicar juntos</strong>
+      <p style="color: var(--muted); font-size: 0.88rem; line-height: 1.5;">
+        Salve esta página como <code>index.html</code> na raiz e coloque cada aplicativo em sua própria subpasta com um <code>index.html</code> dentro:
+        <code>/index.html</code>, <code>/notas-intervalos/index.html</code> e <code>/gerador-notas/index.html</code>.
+      </p>
+    </section>
+
+    <footer>
+      Compatível com GitHub Pages, Cloudflare Pages, Netlify e Vercel.
+    </footer>
+  </div>
+</body>
+</html>
